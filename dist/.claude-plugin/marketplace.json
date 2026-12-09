@@ -1,0 +1,36 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "printing-helper-market",
+  "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
+  "owner": {
+    "name": "printing-helper contributors",
+    "url": "https://github.com/example"
+  },
+  "metadata": {
+    "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "printing-helper",
+      "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
+      "source": "./",
+      "version": "1.1.0",
+      "author": {
+        "name": "printing-helper contributors",
+        "url": "https://github.com/example"
+      },
+      "category": "productivity",
+      "tags": [
+        "printing",
+        "printer",
+        "cups",
+        "ipp",
+        "pdf",
+        "docx",
+        "n-up",
+        "打印"
+      ]
+    }
+  ]
+}

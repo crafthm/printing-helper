@@ -1,0 +1,31 @@
+{
+  "name": "printing-helper-market",
+  "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
+  "owner": {
+    "name": "printing-helper contributors",
+    "url": "https://github.com/example"
+  },
+  "plugins": [
+    {
+      "name": "printing-helper",
+      "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
+      "source": "./",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "version": "1.1.0",
+      "category": "productivity",
+      "tags": [
+        "printing",
+        "printer",
+        "cups",
+        "ipp",
+        "pdf",
+        "docx",
+        "n-up",
+        "打印"
+      ]
+    }
+  ]
+}
