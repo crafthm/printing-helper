@@ -27,7 +27,7 @@ from converters import MM_TO_PT, parse_margins, parse_paper  # noqa: E402
 from errors import (InputError, NeedsConfirmation, PhError, UsageError)  # noqa: E402
 
 JSON_MODE = False
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 # ---------------------------------------------------------------- formatting

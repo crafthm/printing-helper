@@ -178,7 +178,7 @@ host-based 机型(HP LJ 1000/1018/1020/1022、Canon LBP、Samsung ML 等)不要�
 python3 -m pytest tests/ -v
 ```
 
-预期结果:全部通过(109 个用例,约 2 秒)。文本渲染相关用例在没有 Chrome/Chromium 的机器上会自动跳过。
+预期结果:全部通过(121 个用例,约 2 秒)。文本渲染相关用例在没有 Chrome/Chromium 的机器上会自动跳过。
 
 ## 项目结构
 
@@ -200,8 +200,12 @@ printing-helper/
 │           ├── detect.py      # 离线检测打印机原生流
 │           ├── discover.py    # 本机 CUPS 队列与网络打印机发现
 │           ├── errors.py      # 错误类型与稳定退出码
+│           ├── install_agent.py # 跨 Agent 安装器(Claude/Codex/Hermes)
 │           └── converters/    # text/md/html、docx、pdf、图片 → PDF
 ├── dist/                      # 多 Agent marketplace 分发包(v1.1.0 构建产物)
+├── scripts/
+│   ├── market.py              # 从 skill/ 构建 dist/ 分发包与安装命令
+│   └── install.py             # install_agent.py 的仓库级薄封装
 └── tests/                     # pytest 单元测试
 ```
 
