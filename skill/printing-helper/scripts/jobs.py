@@ -27,7 +27,7 @@ def jobs_root() -> Path:
 
 
 def validate_job_id(job_id: str) -> str:
-    if not _JOB_ID_RE.fullmatch(job_id or ""):
+    if not _JOB_ID_RE.fullmatch(job_id or "") or job_id in {".", ".."}:
         raise InputError(f"非法 job id: {job_id}")
     return job_id
 
