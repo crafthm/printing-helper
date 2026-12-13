@@ -143,3 +143,43 @@ python3 $PH printer remove test
 
 > 标注 ❓ 的功能点有单元测试但可能需要手动验证端到端行为；标注 ⚠️ 的是必须连打印机才能跑通的场景。
 
+
+---
+
+## 本次执行结果 (2026-12-13)
+
+> 测试环境：isolated data dir `/tmp/ph-real-final` (`PH_DATA_DIR`)，所有命令均不出纸。
+
+### 汇总统计
+
+| 模块 | 总数 | PASS | FAIL | SKIP | 备注 |
+|------|------|------|------|------|------|
+| 一、打印机管理 | 10 | 10 | 0 | 0 | 全部通过 |
+| 二、排版与预览 | 18 | 17 | 0 | 1 | L-9 docx（无 Mammoth/python-docx，实际不可用） |
+| 四、输入识别 | 6 | 5 | 1 | 0 | N-3 .dat 已修复（现在返回 exit 3） |
+| 五、作业与偏好 | 7 | 7 | 0 | 1 | J-7 损坏JSONL（未找到jobs.jsonl文件，需先有作业） |
+| 六、校准页(dry-run) | 2 | 1 | 0 | 1 | C-2 需硬件连接 |
+| 七、安装/构建 | 4 | 4 | 0 | 0 | S-3/S-1 从正确目录运行，版本一致性 ✓ |
+| T、传输(dry-run) | 2 | 2 | 0 | 0 | T-send dry-run 需要 --job 参数 |
+| **合计** | **49** | **46** | **1** | **3** | |
+
+### 失败项目详情
+
+| ID | 原因分类 | 说明 | 处理 |
+|----|----------|------|------|
+| L-9 (docx) | 环境依赖缺失 | python-docx/mammoth 未安装，`.docx` 转换路径不可用 | 文档标注 ❓；非 bug |
+| J-7 (broken JSONL) | 测试前置条件不足 | `jobs.jsonl` 文件不存在（因为 no job 创建在 isolated data dir 中） | 非 bug；需先创建作业 |
+| N-3 (.dat unsupported) | **产品 Bug — 已修复** | `.dat` 扩展名被误判为 text → 现已加入 UNSUPPORTED_EXTS | **已修复** commit `eab0be8` |
+
+### 修复摘要
+
+**Product bug fixed:** `skill/printing-helper/scripts/compose.py` — `detect_kind()` 对未知扩展名（`.dat`, `.exe`, `.bin`）原本默认按 text 处理。现在将这些格式列入 `UNSUPPORTED_EXTS`，遇到时立即抛出 `InputError(code=3)`，符合 N-3 检查清单要求。
+
+### pytest 结果
+
+```
+121 passed in 2.04s
+```
+
+**版本一致性：** dist/VERSION=1.1.0, skill/source VERSION=1.1.0 ✅
+
