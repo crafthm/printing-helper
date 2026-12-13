@@ -217,3 +217,29 @@ printing-helper/
 - docx 走 Mammoth 渲染,页眉、页脚和精确分页可能简化(标记 `fidelity: reduced`)。
 
 复杂排版建议先 `plan` 查看摘要和预览,确认后再 `send`。
+
+
+## 测试
+
+全部命令都支持 `--json`。本地运行所有单元测试（无需打印机）：
+
+```bash
+python3 -m pytest tests/ -v
+# → 121 passed
+```
+
+### 功能归类
+
+| 模块 | CLI 子命令 | 需要真实打印机？ |
+|------|------------|:-:|
+| 打印机管理 | `ph.py printer {list,add,resolve,default,remove,probe,discover,detect,show,stream}` | ❌ |
+| 排版与预览 | `ph.py {plan,compose,preview} ... --dry-run` | ❌ |
+| 传输发送* | `ph.py {send,run,calibrate} ... --yes` | ⚠️ |
+| 作业偏好 | `ph.py jobs` / `prefs` | ❌ |
+| 安装构建 | `scripts/install.py` / `market.py build` | ❌ |
+
+> *标注 ⚠️ 的模块中，`--dry-run` 可模拟测试；只有 `--yes` 出纸才需要真实连接打印机。
+
+详细测试清单（含每个用例的命令与硬件要求）见 `memory/printing-helper-test-tasks.md`。
+
+---
