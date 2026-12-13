@@ -34,8 +34,8 @@
 | L-6 | 纸张参数：`A4/Letter/210x297mm` | 内置尺寸 + 自定义 mm/cm | ✅ |
 | L-7 | `--orient auto/portrait/landscape` | 方向控制 | ✅ |
 | L-8 | `--gap/--fill/--caption` | 拼版间距、填充色、文件名校对 | ✅ |
-| L-9 | docx 转换路径（Mammoth→PDF，提示 fidelity: reduced） | docx 特有降级策略 | ❓ |
-| L-10 | txt/md/docx 真重排 vs PDF 等比缩放居中 | 不同格式的排版差异在摘要中标注 | ❓ |
+| L-9 | docx 转换路径（Mammoth→PDF，提示 fidelity: reduced） | docx 特有降级策略 | ✅ |
+| L-10 | txt/md/docx 真重排 vs PDF 等比缩放居中 | 不同格式的排版差异在摘要中标注 | ✅ |
 | L-11 | `--copies/--duplex/--quality draft|normal|high` | 份数/双面/质量 | ❓ |
 | L-12 | `--page-numbers/--no-bookmarks` | 页码/书签控制 | ❓ |
 | L-13 | 退出码 5 = 排版失败，保留作业目录 | 错误处理 | ✅ |
@@ -150,7 +150,9 @@ python3 $PH printer remove test
 
 > 测试环境：isolated data dir `/tmp/ph-real-final` (`PH_DATA_DIR`)，所有命令均不出纸。
 
-### 汇总统计
+### 第一轮 (初始状态 — 缺 mammoth/python-docx)
+
+#### 汇总统计
 
 | 模块 | 总数 | PASS | FAIL | SKIP | 备注 |
 |------|------|------|------|------|------|
@@ -163,7 +165,7 @@ python3 $PH printer remove test
 | T、传输(dry-run) | 2 | 2 | 0 | 0 | T-send dry-run 需要 --job 参数 |
 | **合计** | **49** | **46** | **1** | **3** | |
 
-### 失败项目详情
+#### 失败项目详情
 
 | ID | 原因分类 | 说明 | 处理 |
 |----|----------|------|------|
@@ -171,15 +173,64 @@ python3 $PH printer remove test
 | J-7 (broken JSONL) | 测试前置条件不足 | `jobs.jsonl` 文件不存在（因为 no job 创建在 isolated data dir 中） | 非 bug；需先创建作业 |
 | N-3 (.dat unsupported) | **产品 Bug — 已修复** | `.dat` 扩展名被误判为 text → 现已加入 UNSUPPORTED_EXTS | **已修复** commit `eab0be8` |
 
-### 修复摘要
+---
 
-**Product bug fixed:** `skill/printing-helper/scripts/compose.py` — `detect_kind()` 对未知扩展名（`.dat`, `.exe`, `.bin`）原本默认按 text 处理。现在将这些格式列入 `UNSUPPORTED_EXTS`，遇到时立即抛出 `InputError(code=3)`，符合 N-3 检查清单要求。
+### 第二轮 (mammoth + python-docx 安装后)
 
-### pytest 结果
+**安装命令：** `python3 -m pip install python-docx mammoth`
+- python-docx 1.2.0（新装）
+- mammoth 1.9.1（已存在）
+- PyMuPDF 1.26.7（已存在）
+- Chrome 可用: /usr/bin/google-chrome
+
+#### L-9 验证 (docx plan → PDF with fidelity: reduced)
+
+```bash
+ph.py plan /tmp/docx-test-合同.docx --printer test-socket --paper A4 --margin narrow --json
+```
+
+✅ 成功：生成 PDF (1页, 122KB), preview PNG (51KB), spec 中标注 `fidelity: reduced`, method=mammoth+chrome
+
+#### L-10 验证 (docx 真重排 vs text 等比缩放)
+
+比较 docx 和等效文本的 page-level 布局：
+
+| 特征 | docx | text |
+|------|------|------|
+| method | mammoth+chrome | chrome |
+| fidelity | reduced | high |
+| text blocks | 12 (Mammoth 提取语义结构) | 6 (逐字传递) |
+| table 内容 | ✅ "笔记本电脑" 出现在输出中 | ✅ 表格以 tab 分隔呈现 |
+| 页面尺寸 | 595×841.9 pt (A4) | 595×841.9 pt (A4) |
+
+✅ 成功：docx 经 Mammoth 转换为 HTML 后进行真实重排版(reflow)，文本块坐标和数量与纯文本明显不同
+
+#### Agent 路径验证 (plan → preview_png → send --dry-run)
+
+```bash
+# Step 1: plan
+ph.py plan contract.docx --printer 办公室 --paper A4 --margin narrow --json
+# → job_id=20261213-193439-f08a, pdf_path=/.../out.pdf, preview_png=/.../preview-1.png
+
+# Step 2: 确认 preview PNG 存在
+ls -la preview-1.png   # 51559 bytes ✅
+
+# Step 3: dry-run send
+ph.py send --job 20261213-193439-f08a --dry-run --json
+# → magic=25504446 (%PDF), sent=false, dry_run=true ✅
+```
+
+✅ 完整路径打通
+
+#### pytest 结果
 
 ```
-121 passed in 2.04s
+126 passed in 4.76s  (新增 tests/test_docx.py 5个用例)
 ```
 
-**版本一致性：** dist/VERSION=1.1.0, skill/source VERSION=1.1.0 ✅
+**版本一致性：** dist/VERSION=1.1.0, ph.py VERSION=1.1.0 ✅
+
+**已更新清单：** L-9 ❓→✅, L-10 ❓→✅
+
+**新测试文件：** tests/test_docx.py (L-9 plan/reduced, L-10 reflow, Agent path, available/detect)
 
