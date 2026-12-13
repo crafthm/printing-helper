@@ -23,7 +23,7 @@ TEXT_EXTS = {
 }
 PDF_EXTS = {".pdf"}
 DOCX_EXTS = {".docx"}
-UNSUPPORTED_WORD_EXTS = {".doc", ".rtf", ".odt"}
+UNSUPPORTED_EXTS = {".doc", ".rtf", ".odt", ".dat", ".exe", ".bin"}
 
 
 def detect_kind(path: Path) -> str:
@@ -41,7 +41,7 @@ def detect_kind(path: Path) -> str:
         return "pdf"
     if suffix in DOCX_EXTS:
         return "docx"
-    if suffix in UNSUPPORTED_WORD_EXTS:
+    if suffix in UNSUPPORTED_EXTS:
         raise InputError(
             f"{path.name}: 暂不支持 {suffix}(本机未安装 LibreOffice Writer)。"
             "请另存为 docx 或 PDF 后重试。")
@@ -65,7 +65,6 @@ def detect_kind(path: Path) -> str:
     except Exception:
         pass
     return "text"
-
 
 def parse_grid(value: str | None) -> tuple[int, int] | None:
     if not value or value.strip().lower() == "auto":
