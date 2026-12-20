@@ -1,7 +1,7 @@
 {
   "name": "printing-helper",
   "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "printing-helper contributors",
     "url": "https://github.com/example"

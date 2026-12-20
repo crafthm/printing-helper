@@ -67,12 +67,28 @@ python3 "$PH" printer add --alias <name> --queue <name>
 ## 发现
 
 ```bash
-python3 "$PH" printer discover --json
+python3 "$PH" printer discover --json [--timeout 5] [--no-network]
+python3 "$PH" printer search [--query ...] [--transport usb|network] [--json]
 ```
 
-- 本机:`lpstat -v` / `lpstat -p`
-- 网络:`ippfind` + `avahi-browse`(mDNS)
-- 只列候选,**不会自动添加**;确认后使用 `printer add`。
+- 本机:`lpstat -v` / `lpstat -p`;网络:`ippfind` + `avahi-browse`(mDNS)。
+- 只读,列出候选,**不会自动添加**;确认后使用 `printer add`。
+- 每条本机候选带 `fingerprint`(四级:serial → IEEE1284 device_id → `net:host:port` → `queue:<name>`)、
+  `physical_device`、`status`(registered/new/stale)、`registered_as` 与 `suggested_add`(slot/args/raw_format/evidence/confidence);
+  顶层 `physical_devices[]` 按物理设备归并多个 CUPS 队列,给出 `preferred_queue`(PPD 含完整驱动链 → idle → 名称最短)。
+- `printer search` 合并发现结果、注册表与 stale 信息,`matches[]` 含 `preferred_stream`、`suggested_add`;
+  stale 相对全部发现项计算;仅当唯一命中且无 stale 时 `chosen` 非空,否则由调用方列出候选询问。
+- 登记:`printer add --from-discovery <fingerprint|physical_device|queue> --alias <名称>`。
+  分组只用于展示与建议,不自动删并注册表条目。
+
+## 默认的双语义
+
+- **注册表默认**(`printers.json` 的 `default`):本 Skill 在用户未指定打印机时选用,只影响 `ph.py`。
+- **系统默认**(CUPS,`lpstat -d` / `lpoptions -d`):影响本机所有 `lp` 调用方。
+- `printer default --show` 同时输出二者并给出 `consistent` 与对齐命令(不自动对齐);
+  `printer default <名称> --scope registry|system|both`(缺省 `registry`,保守);
+  `both` 先写注册表再执行 `lpoptions -d`,失败时保留注册表、返回 `consistent: false` 并在 `warnings` 中附重试命令。
+- 目标没有 CUPS 队列(如 raw socket)时设置系统默认会降级为 `registry` 并提示 `lpadmin`。
 
 ## 能力探测
 
@@ -86,11 +102,13 @@ CUPS 队列会读取 `lpoptions`(纸张、双面、颜色、分辨率)并写回�
 
 ```json
 {
-  "version": 1,
+  "version": 3,
   "default": "net-192-168-1-42",
   "printers": {
     "net-192-168-1-42": {
       "aliases": ["net-192-168-1-42", "网络打印机", "net", "192.168.1.42"],
+      "fingerprint": "net:192.168.1.42:9100",
+      "physical_device": "dev-...",
       "transport": "socket",
       "host": "192.168.1.42",
       "port": 9100,

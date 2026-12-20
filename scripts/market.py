@@ -98,6 +98,13 @@ SOURCE_LOCATION_SECTION = '''## 位置与数据
 PH="$HOME/.claude/skills/printing-helper/scripts/ph.py"
 ```'''
 
+# 新版源 SKILL.md 已自带通用目录定位,不再需要替换
+_GENERIC_LOCATION_MARK = 'SKILL_DIR="${CLAUDE_SKILL_DIR:-'
+_CROSS_AGENT_LINE = (
+    "本技能同时支持 **Claude Code、Codex 与 Hermes Agent**。"
+    "脚本始终位于本 SKILL.md 同级的 `scripts/` 目录。"
+)
+
 INSTALL_SECTION = """
 
 ## 安装与分发
@@ -121,39 +128,60 @@ python3 scripts/market.py install-commands        # 查看三个 Agent 的安装
 """
 
 
+def _upsert_hermes_metadata(text: str, version: str) -> str:
+    block = (f'metadata:\n  version: "{version}"\n  hermes:\n'
+             f"    tags: [{', '.join(TAGS)}]\n")
+    if "\nmetadata:\n" in text:
+        pattern = re.compile(r"\nmetadata:\n(?:  [^\n]*\n){2,3}(?=allowed-tools:)")
+        matches = list(pattern.finditer(text))
+        if len(matches) == 1:
+            start, end = matches[0].span()
+            return text[:start] + "\n" + block + text[end:]
+        raise MarketError(
+            f"SKILL.md(frontmatter): 已有 metadata 块但无法唯一定位(匹配 {len(matches)} 次)"
+        )
+    return _replace_once(text, "allowed-tools: Bash, Read", block + "allowed-tools: Bash, Read",
+                         "SKILL.md(frontmatter)")
+
+
 def augment_skill_md(text: str, version: str) -> str:
-    """在源码 SKILL.md 基础上注入 frontmatter 元数据、跨 Agent 说明与分发章节。"""
-    text = _replace_once(
-        text,
-        "allowed-tools: Bash, Read",
-        f'metadata:\n  version: "{version}"\n  hermes:\n'
-        f"    tags: [{', '.join(TAGS)}]\n"
-        "allowed-tools: Bash, Read",
-        "SKILL.md(frontmatter)",
-    )
-    text = _replace_once(
-        text,
-        "把文件排版后交给用户已登记的打印机。脚本负责确定性工作;你负责理解意图、"
-        "解析打印机别名、展示摘要并取得确认。\n",
-        "把文件排版后交给用户已登记的打印机。脚本负责确定性工作;你负责理解意图、"
-        "解析打印机别名、展示摘要并取得确认。\n\n"
-        "本技能同时支持 **Claude Code、Codex 与 Hermes Agent**。"
-        "脚本始终位于本 SKILL.md 同级的 `scripts/` 目录。\n",
-        "SKILL.md(跨 Agent 说明)",
-    )
-    text = _replace_once(text, SOURCE_LOCATION_SECTION, SKILL_DIR_BLOCK, "SKILL.md(位置与数据)")
-    return _replace_once(
-        text,
-        "更多排错见 `references/troubleshooting.md`。",
-        "更多排错见 `references/troubleshooting.md`。" + INSTALL_SECTION,
-        "SKILL.md(安装与分发)",
-    )
+    """在源码 SKILL.md 基础上注入 frontmatter 元数据、跨 Agent 说明与分发章节。
+
+    兼容两代源文件:旧版硬编码 ``~/.claude`` 路径,需替换为通用目录定位块;
+    新版源文件已是通用版本,对应位置直接跳过,只补 metadata。
+    """
+    text = _upsert_hermes_metadata(text, version)
+    if _CROSS_AGENT_LINE not in text:
+        text = _replace_once(
+            text,
+            "把文件排版后交给用户已登记的打印机。脚本负责确定性工作;你负责理解意图、"
+            "解析打印机别名、展示摘要并取得确认。\n",
+            "把文件排版后交给用户已登记的打印机。脚本负责确定性工作;你负责理解意图、"
+            "解析打印机别名、展示摘要并取得确认。\n\n" + _CROSS_AGENT_LINE + "\n",
+            "SKILL.md(跨 Agent 说明)",
+        )
+    if _GENERIC_LOCATION_MARK not in text:
+        text = _replace_once(text, SOURCE_LOCATION_SECTION, SKILL_DIR_BLOCK,
+                             "SKILL.md(位置与数据)")
+    if "## 安装与分发" not in text:
+        text = _replace_once(
+            text,
+            "更多排错见 `references/troubleshooting.md`。",
+            "更多排错见 `references/troubleshooting.md`。" + INSTALL_SECTION,
+            "SKILL.md(安装与分发)",
+        )
+    return text
 
 
 def augment_printer_uri(text: str) -> str:
+    anchor = 'PH="$HOME/.claude/skills/printing-helper/scripts/ph.py"'
+    if anchor not in text:
+        if 'PH="$SKILL_DIR/scripts/ph.py"' in text:
+            return text
+        raise MarketError("printer-uri.md: 找不到 PH 定位锚点")
     return _replace_once(
         text,
-        'PH="$HOME/.claude/skills/printing-helper/scripts/ph.py"',
+        anchor,
         "# SKILL_DIR = 本技能目录(见 SKILL.md「位置与数据」)\n"
         'PH="$SKILL_DIR/scripts/ph.py"',
         "printer-uri.md",
@@ -235,6 +263,31 @@ AI 打印助手：识别并记忆打印机，支持 txt/docx/pdf/图片、边距
 - Claude Code marketplace：`.claude-plugin/marketplace.json`
 - Codex marketplace：`.agents/plugins/marketplace.json`
 - Hermes Agent tap：`skills/printing-helper/SKILL.md`
+
+## 环境要求
+
+**安装技能 ≠ 安装依赖**：上面三种安装方式都只是把 `skills/printing-helper`
+目录复制/链接到 Agent 的技能目录，安装时刻没有任何依赖安装步骤。
+
+| 层 | 内容 | 由谁准备 |
+|---|---|---|
+| L1 Python 包 | PyMuPDF、Pillow、markdown、mammoth（见 `skills/printing-helper/scripts/requirements.txt`） | **首次使用时自动补齐**：技能先跑 `ph.py doctor --json`，向您列出缺失项；确认后由 Agent 执行 `ph.py bootstrap --yes`，装到 `~/.local/share/printing-helper/venv`（不改动系统 Python，绕开 PEP 668） |
+| L2 系统组件 | Chrome/Chromium、CUPS、ghostscript、foo2zjs 驱动、avahi/ippfind | **需客户自行预装**（sudo + 包管理器，技能不会也不应提权）；缺失时 `doctor` 只输出命令 |
+| L3 运行时数据 | `~/.local/share/printing-helper/` 下的注册表、偏好、作业目录 | 已自动创建；可用 `PH_DATA_DIR` 覆盖 |
+
+Ubuntu/Debian 上 L2 的示例（请自行执行）：
+
+```bash
+sudo apt install chromium cups-client ghostscript printer-driver-foo2zjs avahi-utils cups-browsed
+```
+
+- 无 Chrome/Chromium：txt/md/docx/html 排版失败（退出码 5）。
+- 无 CUPS (`lpstat`/`lp`)：本机队列发现结果为空，无法经队列发送。
+- 无 `foo2zjs-wrapper`：HP LaserJet 1020 等 host-based 机型无法转换 ZJS 原生流。
+- `ippfind`/`avahi-browse` 只影响网络打印机发现，缺失仅记入 warnings。
+
+Python 3 需自带 `venv`/`ensurepip`；客户机若无网络，请预先按 `requirements.txt` 装好 L1，
+或在首次使用时让 Agent 给出离线安装清单。
 
 ## 安装
 

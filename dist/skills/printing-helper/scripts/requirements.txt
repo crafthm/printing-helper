@@ -1,0 +1,7 @@
+# 运行期依赖（下限约束，不锁版本）。doctor/bootstrap 按行读取本文件。
+# 启动必需：PyMuPDF / Pillow（compose.py 顶层导入）
+# 按格式可选：markdown（.md）、mammoth（.docx，converters/docx_pdf.py 已有 find_spec 降级）
+PyMuPDF>=1.23
+Pillow>=9.0
+markdown>=3.3
+mammoth>=1.4

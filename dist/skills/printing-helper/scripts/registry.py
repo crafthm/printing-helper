@@ -15,10 +15,11 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlsplit
 
+import fingerprint
 from errors import PrinterError, UsageError
 
 APP_NAME = "printing-helper"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 DEFAULT_PREFS: dict[str, Any] = {
     "paper": "A4",
@@ -27,6 +28,7 @@ DEFAULT_PREFS: dict[str, Any] = {
     "copies": 1,
     "duplex": False,
     "confirm_before_print": True,
+    "default_scope": "registry",
 }
 
 DEFAULT_WORDS = {"", "default", "默认", "默认打印机", "本机", "current"}
@@ -103,6 +105,14 @@ def _migrate(data: dict) -> dict:
             "last_success": None,
             "last_error": None,
         })
+        info = fingerprint.derive_fingerprint(
+            uri=printer.get("uri"), queue=printer.get("queue"),
+            transport=printer.get("transport"), host=printer.get("host"),
+            port=printer.get("port"), model=printer.get("model"),
+            identity=printer.get("identity"))
+        printer.setdefault("fingerprint", info["fingerprint"])
+        printer.setdefault("physical_device", fingerprint.device_id(printer["fingerprint"]))
+        printer.setdefault("default_scope", None)
     return data
 
 
@@ -266,7 +276,8 @@ def add_printer(data: dict, *, aliases: Iterable[str], transport: str,
                 location: str | None = None, paper: str | None = None,
                 raw_format: str | None = None, pjl: bool | None = None,
                 capabilities: dict | None = None, notes: str | None = None,
-                make_default: bool = False) -> tuple[str, dict]:
+                make_default: bool = False, no_default: bool = False,
+                persist: bool = True) -> tuple[str, dict, bool]:
     alias_list = [a.strip() for a in aliases if a and a.strip()]
     slot = slot or make_slot(transport, host, port, queue, alias_list)
     existing = data["printers"].get(slot, {})
@@ -309,17 +320,94 @@ def add_printer(data: dict, *, aliases: Iterable[str], transport: str,
         "last_used": existing.get("last_used"),
         "notes": notes or existing.get("notes"),
     }
+    fp_info = fingerprint.derive_fingerprint(
+        uri=printer.get("uri"), queue=printer.get("queue"),
+        transport=printer.get("transport"), host=printer.get("host"),
+        port=printer.get("port"), model=printer.get("model"),
+        identity=printer.get("identity"))
+    printer["fingerprint"] = existing.get("fingerprint") or fp_info["fingerprint"]
+    printer["physical_device"] = (existing.get("physical_device")
+                                  or fingerprint.device_id(printer["fingerprint"]))
+    printer["default_scope"] = existing.get("default_scope")
     data["printers"][slot] = printer
-    if make_default or not data.get("default"):
+    auto_default = False
+    if make_default:
         data["default"] = slot
-    save_printers(data)
+    elif not data.get("default") and not no_default:
+        data["default"] = slot
+        auto_default = True
+    if persist:
+        save_printers(data)
+    return slot, printer, auto_default
+
+
+def set_default(data: dict, reference: str, *, scope: str | None = None,
+                persist: bool = True) -> tuple[str, dict]:
+    slot, printer = get_printer(data, reference)
+    data["default"] = slot
+    if scope:
+        printer["default_scope"] = scope
+    if persist:
+        save_printers(data)
     return slot, printer
 
 
-def set_default(data: dict, reference: str) -> tuple[str, dict]:
+def validate_alias(alias: str) -> str:
+    alias = (alias or "").strip()
+    if not alias:
+        raise UsageError("别名不能为空")
+    if len(alias) > 64 or any(ch in alias for ch in "\n\r\t"):
+        raise UsageError(f"别名不合法: {alias!r}")
+    return alias
+
+
+def find_alias_owner(data: dict, alias: str, exclude_slot: str | None = None) -> str | None:
+    nq = _norm(alias)
+    if not nq:
+        return None
+    for slot, printer in data.get("printers", {}).items():
+        if slot == exclude_slot:
+            continue
+        if nq == _norm(slot):
+            return slot
+        for field in [slot, printer.get("queue"), printer.get("model"),
+                      printer.get("location"), printer.get("uri"),
+                      *(printer.get("aliases") or [])]:
+            if isinstance(field, str) and field.strip() and _norm(field) == nq:
+                return slot
+    return None
+
+
+def change_aliases(data: dict, reference: str, *, add: Iterable[str] = (),
+                   remove: Iterable[str] = (),
+                   persist: bool = True) -> tuple[str, dict]:
+    """Add or remove aliases for one printer; conflicts raise PrinterError."""
     slot, printer = get_printer(data, reference)
-    data["default"] = slot
-    save_printers(data)
+    add_list = [validate_alias(a) for a in add]
+    remove_list = [validate_alias(a) for a in remove]
+    conflicts = []
+    for alias in add_list:
+        owner = find_alias_owner(data, alias, exclude_slot=slot)
+        if owner:
+            conflicts.append({"alias": alias, "slot": owner})
+    if conflicts:
+        raise PrinterError(
+            "别名已被其它打印机占用: " + ", ".join(
+                f"{c['alias']} -> {c['slot']}" for c in conflicts),
+            payload={"conflicts": conflicts, "slot": slot})
+    aliases = list(printer.get("aliases") or [])
+    if any(_norm(a) == _norm(slot) for a in remove_list):
+        raise UsageError("不能删除 slot 本身")
+    nremoved = {_norm(a) for a in remove_list}
+    new_aliases = [a for a in aliases if _norm(a) not in nremoved]
+    for alias in add_list:
+        if _norm(alias) not in {_norm(a) for a in new_aliases}:
+            new_aliases.append(alias)
+    if not new_aliases:
+        raise UsageError("不能删除最后一个别名")
+    printer["aliases"] = new_aliases
+    if persist:
+        save_printers(data)
     return slot, printer
 
 

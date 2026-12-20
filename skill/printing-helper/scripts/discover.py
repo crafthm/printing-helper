@@ -11,6 +11,8 @@ import socket
 import subprocess
 from typing import Any
 
+import detect
+import fingerprint
 from errors import PrinterError
 
 
@@ -133,14 +135,111 @@ def discover_network(timeout: float = 5.0) -> list[dict]:
     return list(found.values())
 
 
-def discover() -> dict[str, Any]:
-    result: dict[str, Any] = {"local": [], "network": [], "warnings": []}
+def _suggest_for_local(queue: str, uri: str, state: str) -> dict:
+    """Suggest ``printer add`` args and native stream for one CUPS queue."""
+    import registry
+
+    ppd = detect.read_ppd(queue)
+    stream = None
+    evidence = ""
+    confidence = 0.5
+    if ppd:
+        stream, generator = detect.stream_from_ppd(ppd)
+        evidence = f"PPD {ppd.get('NickName') or ppd.get('ModelName') or queue}"
+        if generator:
+            evidence += f" / {generator}"
+        confidence = 0.99 if stream != "cups" else 0.8
+    queue_model = (ppd or {}).get("NickName") or queue.replace("_", " ")
+    if not stream or stream == "cups":
+        candidates = detect.model_candidates(queue_model)
+        if candidates:
+            stream = candidates[0]["stream"]
+            evidence = (evidence + "; " if evidence else "") + \
+                f"型号知识库: {candidates[0]['reason']}"
+            confidence = max(confidence, float(candidates[0]["confidence"]))
+    if not stream:
+        stream = "cups"
+        evidence = evidence or "无 PPD/型号证据,按 CUPS 队列流处理"
+    fp_info = fingerprint.derive_fingerprint(uri, queue=queue)
+    dev = fingerprint.device_id(fp_info["fingerprint"])
+    slot = registry.make_slot("cups", None, None, queue, [])
+    aliases = []
+    model = fingerprint._model_label(fp_info["fingerprint"], None)
+    if model:
+        compact = model.replace(" ", "")
+        if compact not in {queue, slot}:
+            aliases.append(compact)
+    return {
+        "slot": slot,
+        "args": ["--queue", queue, *sum((["--alias", a] for a in aliases), [])],
+        "raw_format": stream,
+        "evidence": evidence,
+        "confidence": round(confidence, 2),
+        "_fingerprint": fp_info["fingerprint"],
+        "_physical_device": dev,
+    }
+
+
+def _registry_index(registry_data: dict | None) -> dict[tuple[str, str], str]:
+    """Map fingerprint/queue/uri of registered printers to their slot."""
+    index: dict[tuple[str, str], str] = {}
+    for slot, printer in (registry_data or {}).get("printers", {}).items():
+        fp = printer.get("fingerprint") or fingerprint.derive_fingerprint(
+            uri=printer.get("uri"), queue=printer.get("queue"),
+            transport=printer.get("transport"), host=printer.get("host"),
+            port=printer.get("port"), model=printer.get("model"))["fingerprint"]
+        if fp:
+            index.setdefault(("fp", fp), slot)
+        if printer.get("queue"):
+            index.setdefault(("q", printer["queue"]), slot)
+        if printer.get("uri"):
+            index.setdefault(("u", str(printer["uri"]).strip().lower()), slot)
+    return index
+
+
+def _lookup_registered(index: dict[tuple[str, str], str], fp: str, queue: str | None,
+                       uri: str | None) -> str | None:
+    if fp and ("fp", fp) in index:
+        return index[("fp", fp)]
+    if queue and ("q", queue) in index:
+        return index[("q", queue)]
+    if uri and ("u", uri.strip().lower()) in index:
+        return index[("u", uri.strip().lower())]
+    return None
+
+
+def _find_registered_by_fp(index: dict[tuple[str, str], str], fp: str) -> str | None:
+    return index.get(("fp", fp))
+
+
+def discover(timeout: float = 5.0, *, network: bool = True,
+             registry_data: dict | None = None) -> dict[str, Any]:
+    result: dict[str, Any] = {"local": [], "network": [], "warnings": [],
+                              "physical_devices": []}
     try:
         result["local"] = local_cups()
     except PrinterError as exc:
         result["warnings"].append(str(exc))
-    try:
-        result["network"] = discover_network()
-    except Exception as exc:  # discovery must never break the CLI
-        result["warnings"].append(f"网络发现失败: {exc}")
+    if network:
+        try:
+            result["network"] = discover_network(timeout=timeout)
+        except Exception as exc:  # discovery must never break the CLI
+            result["warnings"].append(f"网络发现失败: {exc}")
+
+    index = _registry_index(registry_data)
+    for item in result["local"]:
+        suggestion = _suggest_for_local(item["queue"], item.get("uri") or "",
+                                        item.get("state") or "")
+        fp = suggestion.pop("_fingerprint")
+        dev = suggestion.pop("_physical_device")
+        registered_as = _find_registered_by_fp(index, fp)
+        if not registered_as:
+            registered_as = index.get(("u", str(item.get("uri") or "").strip().lower()))
+        item["fingerprint"] = fp
+        item["physical_device"] = dev
+        item["status"] = "registered" if registered_as else "new"
+        item["registered_as"] = registered_as
+        item["suggested_add"] = suggestion
+    result["physical_devices"] = fingerprint.group_physical_devices(
+        result["local"], result["network"], registry_data)
     return result
