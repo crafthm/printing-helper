@@ -6,7 +6,7 @@
 
 ## T1 · `requirements.txt`
 
-- [x] 新建 `skill/printing-helper/scripts/requirements.txt`，只列 4 个运行期包（排除 pytest）
+- [x] 新建 `skill/printing-helper-skill/scripts/requirements.txt`，只列 4 个运行期包（排除 pytest）
 - [x] 核对包名 ↔ import 名映射：`PyMuPDF→fitz`、`Pillow→PIL`、`markdown`、`mammoth`
 - [x] 用下限版本约束而非锁死版本
 - [x] 确认打包链路（`scripts/market.py build` / `scripts/install.py`）把该文件带到客户机

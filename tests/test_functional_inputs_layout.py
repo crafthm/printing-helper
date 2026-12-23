@@ -47,7 +47,7 @@ def test_in01_all_text_extensions_are_accepted(ph_cli, capsys, tmp_path, fake_te
     paths = []
     for name in names:
         path = tmp_path / name
-        path.write_text("printing-helper functional test\n# heading\n", encoding="utf-8")
+        path.write_text("printing-helper-skill functional test\n# heading\n", encoding="utf-8")
         paths.append(str(path))
     assert ph_cli("plan", *paths, "--printer", "办公室", "--json") == 0
     spec = _json(capsys)["spec"]

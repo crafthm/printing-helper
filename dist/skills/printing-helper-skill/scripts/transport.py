@@ -30,8 +30,8 @@ ZJS_SOURCE_CODES = {"auto": 7, "upper": 1, "lower": 2, "manual": 4}
 
 
 def _safe_title(title: str | None, fallback: str) -> str:
-    text = (title or fallback or "printing-helper").replace("\n", " ").strip()
-    return text[:120] or "printing-helper"
+    text = (title or fallback or "printing-helper-skill").replace("\n", " ").strip()
+    return text[:120] or "printing-helper-skill"
 
 
 def _job_state(printer: dict, job_id: str, timeout: float) -> tuple[str, list[str]]:
@@ -181,7 +181,7 @@ def _pdf_to_raw(pdf_path: Path, raw_format: str, *, printer: dict | None = None,
 def _wrap_pjl(payload: bytes, language: str, paper: str) -> bytes:
     paper = re.sub(r"[^A-Za-z0-9]", "", paper or "A4") or "A4"
     header = (
-        b'\x1b%-12345X@PJL JOB NAME="printing-helper"\r\n'
+        b'\x1b%-12345X@PJL JOB NAME="printing-helper-skill"\r\n'
         + f"@PJL SET PAPER={paper}\r\n".encode("ascii")
         + f"@PJL ENTER LANGUAGE={language}\r\n".encode("ascii")
     )

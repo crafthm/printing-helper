@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import fingerprint
 from errors import PrinterError, UsageError
 
-APP_NAME = "printing-helper"
+APP_NAME = "printing-helper-skill"
 SCHEMA_VERSION = 3
 
 DEFAULT_PREFS: dict[str, Any] = {

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """构建多 Agent marketplace 分发包(dist/)。
 
-以 skill/printing-helper 为单一事实来源,生成同一份内容的三种分发形态:
+以 skill/printing-helper-skill 为单一事实来源,生成同一份内容的三种分发形态:
 
 - Claude Code marketplace:.claude-plugin/marketplace.json + plugin.json
 - Codex marketplace:      .agents/plugins/marketplace.json + .codex-plugin/plugin.json
-- Hermes Agent tap:       skills/printing-helper/SKILL.md
+- Hermes Agent tap:       skills/printing-helper-skill/SKILL.md
 
 用法:
 
     python3 scripts/market.py build --out dist        # 生成市场产物
     python3 scripts/market.py install-commands        # 查看三个 Agent 的安装命令
 
-版本号从 skill/printing-helper/scripts/ph.py 的 ``VERSION`` 读取,
+版本号从 skill/printing-helper-skill/scripts/ph.py 的 ``VERSION`` 读取,
 并写入 dist/VERSION、各 manifest 与 SKILL.md frontmatter,保持全部一致。
 """
 
@@ -26,11 +26,11 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SRC_SKILL = REPO_ROOT / "skill" / "printing-helper"
+SRC_SKILL = REPO_ROOT / "skill" / "printing-helper-skill"
 
-MARKET_NAME = "printing-helper-market"
-SKILL_NAME = "printing-helper"
-OWNER = {"name": "printing-helper contributors", "url": "https://github.com/example"}
+MARKET_NAME = "printing-helper-skill-market"
+SKILL_NAME = "printing-helper-skill"
+OWNER = {"name": "printing-helper-skill contributors", "url": "https://github.com/example"}
 DESCRIPTION = (
     "Printer discovery, layout preview, and safe printing for AI agents. "
     "Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100."
@@ -75,10 +75,10 @@ PH="$SKILL_DIR/scripts/ph.py"
 # 兜底 1:常见全局安装位置
 if [ ! -f "$PH" ]; then
   for d in \\
-    "$HOME/.claude/skills/printing-helper" \\
-    "$HOME/.codex/skills/printing-helper" \\
-    "$HOME/.hermes/skills/printing-helper" \\
-    "$HOME/.agents/skills/printing-helper"; do
+    "$HOME/.claude/skills/printing-helper-skill" \\
+    "$HOME/.codex/skills/printing-helper-skill" \\
+    "$HOME/.hermes/skills/printing-helper-skill" \\
+    "$HOME/.agents/skills/printing-helper-skill"; do
     if [ -f "$d/scripts/ph.py" ]; then PH="$d/scripts/ph.py"; break; fi
   done
 fi
@@ -86,7 +86,7 @@ fi
 # 兜底 2:插件缓存等非标准位置
 if [ ! -f "$PH" ]; then
   PH="$(find "$HOME/.claude" "$HOME/.codex" "$HOME/.hermes" \\
-    -type f -path '*/printing-helper/scripts/ph.py' 2>/dev/null | head -n1)"
+    -type f -path '*/printing-helper-skill/scripts/ph.py' 2>/dev/null | head -n1)"
 fi
 ```
 
@@ -95,7 +95,7 @@ fi
 SOURCE_LOCATION_SECTION = '''## 位置与数据
 
 ```bash
-PH="$HOME/.claude/skills/printing-helper/scripts/ph.py"
+PH="$HOME/.claude/skills/printing-helper-skill/scripts/ph.py"
 ```'''
 
 # 新版源 SKILL.md 已自带通用目录定位,不再需要替换
@@ -174,7 +174,7 @@ def augment_skill_md(text: str, version: str) -> str:
 
 
 def augment_printer_uri(text: str) -> str:
-    anchor = 'PH="$HOME/.claude/skills/printing-helper/scripts/ph.py"'
+    anchor = 'PH="$HOME/.claude/skills/printing-helper-skill/scripts/ph.py"'
     if anchor not in text:
         if 'PH="$SKILL_DIR/scripts/ph.py"' in text:
             return text
@@ -252,28 +252,28 @@ def codex_plugin(version: str) -> dict:
     }
 
 
-DIST_README = """# printing-helper marketplace
+DIST_README = """# printing-helper-skill marketplace
 
 AI 打印助手：识别并记忆打印机，支持 txt/docx/pdf/图片、边距与多图拼版，通过 CUPS/IPP 或 raw socket 9100 发送。
 
-版本: `{version}` · 技能目录: `skills/printing-helper`
+版本: `{version}` · 技能目录: `skills/printing-helper-skill`
 
 这是由 `scripts/market.py build` 生成的多 Agent 分发仓库。同一份内容同时包含：
 
 - Claude Code marketplace：`.claude-plugin/marketplace.json`
 - Codex marketplace：`.agents/plugins/marketplace.json`
-- Hermes Agent tap：`skills/printing-helper/SKILL.md`
+- Hermes Agent tap：`skills/printing-helper-skill/SKILL.md`
 
 ## 环境要求
 
-**安装技能 ≠ 安装依赖**：上面三种安装方式都只是把 `skills/printing-helper`
+**安装技能 ≠ 安装依赖**：上面三种安装方式都只是把 `skills/printing-helper-skill`
 目录复制/链接到 Agent 的技能目录，安装时刻没有任何依赖安装步骤。
 
 | 层 | 内容 | 由谁准备 |
 |---|---|---|
-| L1 Python 包 | PyMuPDF、Pillow、markdown、mammoth（见 `skills/printing-helper/scripts/requirements.txt`） | **首次使用时自动补齐**：技能先跑 `ph.py doctor --json`，向您列出缺失项；确认后由 Agent 执行 `ph.py bootstrap --yes`，装到 `~/.local/share/printing-helper/venv`（不改动系统 Python，绕开 PEP 668） |
+| L1 Python 包 | PyMuPDF、Pillow、markdown、mammoth（见 `skills/printing-helper-skill/scripts/requirements.txt`） | **首次使用时自动补齐**：技能先跑 `ph.py doctor --json`，向您列出缺失项；确认后由 Agent 执行 `ph.py bootstrap --yes`，装到 `~/.local/share/printing-helper-skill/venv`（不改动系统 Python，绕开 PEP 668） |
 | L2 系统组件 | Chrome/Chromium、CUPS、ghostscript、foo2zjs 驱动、avahi/ippfind | **需客户自行预装**（sudo + 包管理器，技能不会也不应提权）；缺失时 `doctor` 只输出命令 |
-| L3 运行时数据 | `~/.local/share/printing-helper/` 下的注册表、偏好、作业目录 | 已自动创建；可用 `PH_DATA_DIR` 覆盖 |
+| L3 运行时数据 | `~/.local/share/printing-helper-skill/` 下的注册表、偏好、作业目录 | 已自动创建；可用 `PH_DATA_DIR` 覆盖 |
 
 Ubuntu/Debian 上 L2 的示例（请自行执行）：
 
@@ -293,25 +293,25 @@ Python 3 需自带 `venv`/`ensurepip`；客户机若无网络，请预先按 `re
 
 ```text
 Claude Code:
-  /plugin marketplace add example/printing-helper-market
-  /plugin install printing-helper@printing-helper-market
+  /plugin marketplace add example/printing-helper-skill-market
+  /plugin install printing-helper-skill@printing-helper-skill-market
 
 Codex:
-  codex plugin marketplace add example/printing-helper-market
-  codex plugin add printing-helper@printing-helper-market
+  codex plugin marketplace add example/printing-helper-skill-market
+  codex plugin add printing-helper-skill@printing-helper-skill-market
 
 Hermes Agent:
-  hermes skills tap add example/printing-helper-market
-  hermes skills install example/printing-helper-market/skills/printing-helper
+  hermes skills tap add example/printing-helper-skill-market
+  hermes skills install example/printing-helper-skill-market/skills/printing-helper-skill
 ```
 
-找不到可用仓库名时，把 `<owner>/printing-helper-market` 换成实际仓库。
+找不到可用仓库名时，把 `<owner>/printing-helper-skill-market` 换成实际仓库。
 
 ## 直接安装（不走 marketplace）
 
-- Claude Code：把 `skills/printing-helper` 链接/复制到 `~/.claude/skills/printing-helper`
-- Codex：把 `skills/printing-helper` 链接/复制到 `~/.codex/skills/printing-helper`
-- Hermes Agent：`hermes skills install <owner>/<repo>/skills/printing-helper`
+- Claude Code：把 `skills/printing-helper-skill` 链接/复制到 `~/.claude/skills/printing-helper-skill`
+- Codex：把 `skills/printing-helper-skill` 链接/复制到 `~/.codex/skills/printing-helper-skill`
+- Hermes Agent：`hermes skills install <owner>/<repo>/skills/printing-helper-skill`
 
 Agent 重启或开启新会话后生效。
 """
@@ -372,7 +372,7 @@ def install_commands() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="构建 printing-helper 多 Agent 分发包")
+    parser = argparse.ArgumentParser(description="构建 printing-helper-skill 多 Agent 分发包")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_build = sub.add_parser("build", help="从 skill/ 生成 marketplace 分发包")
@@ -385,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "build":
             summary = build(Path(args.out))
             print(f"已生成 {summary['out']} (版本 {summary['version']})")
-            print("  .claude-plugin/  .agents/plugins/  .codex-plugin/  skills/printing-helper")
+            print("  .claude-plugin/  .agents/plugins/  .codex-plugin/  skills/printing-helper-skill")
         else:
             print(install_commands())
     except MarketError as exc:

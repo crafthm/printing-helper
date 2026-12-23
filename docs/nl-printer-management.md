@@ -1,7 +1,7 @@
 # 通过自然语言搜索、设置与设定默认打印机 —— 功能方案
 
 > 状态:已实现(2026-12-20) · 原文 2026-12-20
-> 关联:[printing-helper-design.md](printing-helper-design.md)、`skill/printing-helper/SKILL.md`
+> 关联:[printing-helper-skill-design.md](printing-helper-skill-design.md)、`skill/printing-helper-skill/SKILL.md`
 > 范围:只覆盖「找打印机 → 登记/命名 → 设为默认」这条链路,不涉及排版与发送(见主设计文档)。
 
 ---
@@ -9,7 +9,7 @@
 ## 0. 结论与定位
 
 **不引入 NLP 解析器**。延续既有分工:`SKILL.md` 的 `description` 触发 + Agent 理解模糊语义,
-`ph.py` 承担确定性工作(`printing-helper-design.md:103`)。本方案要补的是**结构化契约**:
+`ph.py` 承担确定性工作(`printing-helper-skill-design.md:103`)。本方案要补的是**结构化契约**:
 让发现结果可直接用于登记、让"搜索"有统一入口、让"默认"只有一套语义、让设置类动作有确认门禁。
 
 ### 0.1 本机实测基线(2026-12-20)
@@ -173,7 +173,7 @@ ph.py printer default --show [--json]
   (`192.168.1.42:9100` 只有在已建 CUPS 队列 `xiaobai-1020` 时才能同步系统默认)。
 - `--show` 输出 `registry_default`、`system_default`(读 `lpstat -d` / `lpoptions -d`)、
   `consistent`、`recommendation`。
-- 权限不足时**不自动提权**,输出待执行命令由用户自行运行(沿用 `printing-helper-design.md:569`)。
+- 权限不足时**不自动提权**,输出待执行命令由用户自行运行(沿用 `printing-helper-skill-design.md:569`)。
 
 ---
 
@@ -349,7 +349,7 @@ Agent 把 `would_write` 渲染成摘要并取得确认后,去掉 `--dry-run` 重
 - 顶层 `default` 保持单值语义不变;新增只读派生的 `system_default` 不入库(每次从 CUPS 读)。
 - 审计:设置类动作(登记/别名/设默认/系统默认同步)追加到 `jobs.jsonl`,
   `action` 取 `setup` / `alias` / `default`,含 `before` / `after` / `scope` / `dry_run`,
-  与打印审计共用同一日志格式(`printing-helper-design.md:488`)。
+  与打印审计共用同一日志格式(`printing-helper-skill-design.md:488`)。
 
 ---
 
@@ -370,7 +370,7 @@ Agent 把 `would_write` 渲染成摘要并取得确认后,去掉 `--dry-run` 重
 
 ## 11. 退出码
 
-沿用 `printing-helper-design.md:576`,扩展两处语义:
+沿用 `printing-helper-skill-design.md:576`,扩展两处语义:
 
 | 码 | 含义 | Agent 动作 |
 |---|---|---|
@@ -431,7 +431,7 @@ Agent: 执行 → default --show 复核 consistent=true → 汇报
 
 ## 13. 测试与验收
 
-### 13.1 测试层次(沿用 `printing-helper-design.md:596`)
+### 13.1 测试层次(沿用 `printing-helper-skill-design.md:596`)
 
 - **单元**:`derive_fingerprint` 对 4 种 URI 的提取、`physical_devices` 分组、
   `status` 判定(registered/new/stale)、`scope` 降级逻辑、别名冲突检测、`--dry-run` 不落盘。
@@ -464,7 +464,7 @@ Agent: 执行 → default --show 复核 consistent=true → 汇报
 | P3 | 测试补齐、README 与 `references/printer-uri.md` 更新、`dist/` 分发包重构建 | 可交付 |
 
 改动集中在 `discover.py`、`registry.py`、`ph.py` 的 `printer` 子命令、
-`skill/printing-helper/SKILL.md` 与 `tests/`;不触碰 `compose.py` / `transport.py` 的排版发送链路。
+`skill/printing-helper-skill/SKILL.md` 与 `tests/`;不触碰 `compose.py` / `transport.py` 的排版发送链路。
 
 ---
 

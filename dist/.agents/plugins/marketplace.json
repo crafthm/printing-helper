@@ -1,13 +1,13 @@
 {
-  "name": "printing-helper-market",
+  "name": "printing-helper-skill-market",
   "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
   "owner": {
-    "name": "printing-helper contributors",
+    "name": "printing-helper-skill contributors",
     "url": "https://github.com/example"
   },
   "plugins": [
     {
-      "name": "printing-helper",
+      "name": "printing-helper-skill",
       "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
       "source": "./",
       "policy": {

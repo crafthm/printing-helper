@@ -1,4 +1,4 @@
-"""Shared pytest setup for printing-helper.
+"""Shared pytest setup for printing-helper-skill.
 
 The skill scripts are plain modules (no package install); we put the skill's
 ``scripts/`` directory on ``sys.path`` and isolate every test's runtime data
@@ -14,13 +14,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPTS = ROOT / "skill" / "printing-helper" / "scripts"
+SCRIPTS = ROOT / "skill" / "printing-helper-skill" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 
 @pytest.fixture
 def data_dir(tmp_path, monkeypatch):
-    """Point printing-helper's data dir at a fresh temp directory."""
+    """Point printing-helper-skill's data dir at a fresh temp directory."""
     path = tmp_path / "ph-data"
     path.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("PH_DATA_DIR", str(path))
@@ -36,7 +36,7 @@ def sample_pdf(tmp_path):
     doc = fitz.open()
     for _ in range(2):
         page = doc.new_page(width=595.276, height=841.89)
-        page.insert_text((72, 100), "printing-helper test page", fontsize=12)
+        page.insert_text((72, 100), "printing-helper-skill test page", fontsize=12)
     doc.save(path)
     doc.close()
     return path

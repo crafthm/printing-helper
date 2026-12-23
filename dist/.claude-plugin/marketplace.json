@@ -1,9 +1,9 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "printing-helper-market",
+  "name": "printing-helper-skill-market",
   "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
   "owner": {
-    "name": "printing-helper contributors",
+    "name": "printing-helper-skill contributors",
     "url": "https://github.com/example"
   },
   "metadata": {
@@ -12,12 +12,12 @@
   },
   "plugins": [
     {
-      "name": "printing-helper",
+      "name": "printing-helper-skill",
       "description": "Printer discovery, layout preview, and safe printing for AI agents. Supports txt/docx/pdf/images, margins, N-up, CUPS/IPP and raw socket 9100.",
       "source": "./",
       "version": "1.2.0",
       "author": {
-        "name": "printing-helper contributors",
+        "name": "printing-helper-skill contributors",
         "url": "https://github.com/example"
       },
       "category": "productivity",

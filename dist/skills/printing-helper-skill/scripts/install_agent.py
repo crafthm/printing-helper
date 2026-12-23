@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install this printing-helper skill into Claude Code, Codex, or Hermes Agent.
+"""Install this printing-helper-skill skill into Claude Code, Codex, or Hermes Agent.
 
 This script lives inside the skill, so an Agent that already has the skill can
 cross-install it into the other Agent directories. The repository-level
@@ -7,9 +7,9 @@ cross-install it into the other Agent directories. The repository-level
 
 The same skill directory is consumed by all three agents:
 
-* Claude Code  -> ``~/.claude/skills/printing-helper``
-* Codex        -> ``~/.codex/skills/printing-helper``
-* Hermes Agent -> ``~/.hermes/skills/printing-helper``
+* Claude Code  -> ``~/.claude/skills/printing-helper-skill``
+* Codex        -> ``~/.codex/skills/printing-helper-skill``
+* Hermes Agent -> ``~/.hermes/skills/printing-helper-skill``
 
 Use ``--mode symlink`` during development so edits in this repository take
 effect immediately, or ``--mode copy`` for a self-contained install.
@@ -26,8 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SKILL_SRC = Path(__file__).resolve().parent.parent
-SKILL_NAME = "printing-helper"
-MARKER_NAME = ".printing-helper-install.json"
+SKILL_NAME = "printing-helper-skill"
+MARKER_NAME = ".printing-helper-skill-install.json"
 AGENTS = ("claude", "codex", "hermes")
 
 
@@ -265,7 +265,7 @@ def _parse_targets(raw: list[str]) -> list[str]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="把 printing-helper 安装到 Claude Code / Codex / Hermes Agent"
+        description="把 printing-helper-skill 安装到 Claude Code / Codex / Hermes Agent"
     )
     parser.add_argument(
         "--target",
@@ -336,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         verb = "卸载" if args.uninstall else "安装"
-        print(f"printing-helper {verb}结果（源: {src}）")
+        print(f"printing-helper-skill {verb}结果（源: {src}）")
         for item in results:
             line = f"  {item['agent']:<7} {item['action']:<14} {item['path']}"
             if item.get("backup"):

@@ -1,4 +1,4 @@
-# printing-helper
+# printing-helper-skill
 
 一个「AI 打印助手」：把 txt / markdown / html / docx / pdf / 图片排版成 PDF，再发送到本机/远端 CUPS 队列或网络打印机（raw socket 9100）。它由两部分组成：
 
@@ -47,7 +47,7 @@
 | “以后默认用书房那台” | `printer default 书房 --scope both` |
 | “现在默认是哪台？” | `printer default --show` |
 
-边距语义因文件类型而异：txt/md/html/docx 是真重排（字号不变）；PDF 是等比缩放居中（字号随比例变化）；docx 经 Mammoth 渲染时标记 `fidelity: reduced`。完整的触发方式与说法映射见 [skill/printing-helper/SKILL.md](skill/printing-helper/SKILL.md)。
+边距语义因文件类型而异：txt/md/html/docx 是真重排（字号不变）；PDF 是等比缩放居中（字号随比例变化）；docx 经 Mammoth 渲染时标记 `fidelity: reduced`。完整的触发方式与说法映射见 [skill/printing-helper-skill/SKILL.md](skill/printing-helper-skill/SKILL.md)。
 
 ## 打印机搜索、登记与默认
 
@@ -66,14 +66,81 @@
 
 需要确认的状态变更（改系统默认、覆盖别名等）会先显示摘要并等待确认，不会直接执行。
 
+### Claude Code
+
+官方推荐通过 Plugin Marketplace 安装：
+
+```text
+/plugin marketplace add <owner>/printing-helper-skill-market
+/plugin install printing-helper-skill@printing-helper-skill-market
+```
+
+等价的命令行写法：
+
+```bash
+claude plugin marketplace add <owner>/printing-helper-skill-market
+claude plugin install printing-helper-skill@printing-helper-skill-market
+```
+
+本地开发可直接添加本地 `dist/`：
+
+```bash
+claude plugin marketplace add ./dist
+claude plugin install printing-helper-skill@printing-helper-skill-market
+```
+
+### Codex
+
+官方推荐通过 Plugin Marketplace 安装：
+
+```bash
+codex plugin marketplace add <owner>/printing-helper-skill-market
+codex plugin add printing-helper-skill@printing-helper-skill-market
+```
+
+本地开发可直接添加本地 `dist/`：
+
+```bash
+codex plugin marketplace add ./dist
+codex plugin add printing-helper-skill@printing-helper-skill-market
+```
+
+### Hermes Agent
+
+官方推荐通过 Skills tap 安装：
+
+```bash
+hermes skills tap add <owner>/printing-helper-skill-market
+hermes skills install <owner>/printing-helper-skill-market/skills/printing-helper-skill
+```
+
+安装后可用 `hermes skills list` 查看。如需在微信或飞书里使用，请先按 Hermes 的消息网关文档完成对应平台连接并启动 Gateway。
+
+### 卸载
+
+```text
+Claude Code：/plugin uninstall printing-helper-skill@printing-helper-skill-market
+Codex：codex plugin remove printing-helper-skill@printing-helper-skill-market
+Hermes：hermes skills uninstall printing-helper-skill
+```
+
+如果不再需要对应的 marketplace/tap，也可以一并移除：
+
+```text
+Claude Code：/plugin marketplace remove printing-helper-skill-market
+Codex：codex plugin marketplace remove printing-helper-skill-market
+Hermes：hermes skills tap remove <owner>/printing-helper-skill-market
+```
+
+
 ## 常用命令
 
 下文的 `$PH` 指向对应 Agent 技能目录中的 `scripts/ph.py`，例如：
 
 ```bash
-PH="$HOME/.claude/skills/printing-helper/scripts/ph.py"
-# Codex：PH="$HOME/.codex/skills/printing-helper/scripts/ph.py"
-# Hermes：PH="$HOME/.hermes/skills/printing-helper/scripts/ph.py"
+PH="$HOME/.claude/skills/printing-helper-skill/scripts/ph.py"
+# Codex：PH="$HOME/.codex/skills/printing-helper-skill/scripts/ph.py"
+# Hermes：PH="$HOME/.hermes/skills/printing-helper-skill/scripts/ph.py"
 ```
 
 ### 环境与诊断
@@ -179,77 +246,12 @@ python3 "$PH" prefs set margin narrow
    - Ghostscript：PDF → PCL/PS 转换；
    - `ippfind` / `avahi-browse`：网络打印机自动发现。
 
-4. 安装为 Agent Skill。正式分发时，先把 `dist/` 发布为 GitHub 仓库，下文以 `<owner>/printing-helper-market` 作为仓库占位符，请把 `<owner>` 替换为实际的 GitHub 用户名或组织名。
+4. 安装为 Agent Skill。正式分发时，先把 `dist/` 发布为 GitHub 仓库，下文以 `<owner>/printing-helper-skill-market` 作为仓库占位符，请把 `<owner>` 替换为实际的 GitHub 用户名或组织名。
 
-### Claude Code
-
-官方推荐通过 Plugin Marketplace 安装：
-
-```text
-/plugin marketplace add <owner>/printing-helper-market
-/plugin install printing-helper@printing-helper-market
-```
-
-等价的命令行写法：
-
-```bash
-claude plugin marketplace add <owner>/printing-helper-market
-claude plugin install printing-helper@printing-helper-market
-```
-
-本地开发可直接添加本地 `dist/`：
-
-```bash
-claude plugin marketplace add ./dist
-claude plugin install printing-helper@printing-helper-market
-```
-
-### Codex
-
-官方推荐通过 Plugin Marketplace 安装：
-
-```bash
-codex plugin marketplace add <owner>/printing-helper-market
-codex plugin add printing-helper@printing-helper-market
-```
-
-本地开发可直接添加本地 `dist/`：
-
-```bash
-codex plugin marketplace add ./dist
-codex plugin add printing-helper@printing-helper-market
-```
-
-### Hermes Agent
-
-官方推荐通过 Skills tap 安装：
-
-```bash
-hermes skills tap add <owner>/printing-helper-market
-hermes skills install <owner>/printing-helper-market/skills/printing-helper
-```
-
-安装后可用 `hermes skills list` 查看。如需在微信或飞书里使用，请先按 Hermes 的消息网关文档完成对应平台连接并启动 Gateway。
-
-### 卸载
-
-```text
-Claude Code：/plugin uninstall printing-helper@printing-helper-market
-Codex：codex plugin remove printing-helper@printing-helper-market
-Hermes：hermes skills uninstall printing-helper
-```
-
-如果不再需要对应的 marketplace/tap，也可以一并移除：
-
-```text
-Claude Code：/plugin marketplace remove printing-helper-market
-Codex：codex plugin marketplace remove printing-helper-market
-Hermes：hermes skills tap remove <owner>/printing-helper-market
-```
 
 ## 配置与数据
 
-所有运行时数据默认保存在 `~/.local/share/printing-helper/`（可用环境变量 `PH_DATA_DIR` 覆盖）：
+所有运行时数据默认保存在 `~/.local/share/printing-helper-skill/`（可用环境变量 `PH_DATA_DIR` 覆盖）：
 
 | 文件 | 内容 |
 |---|---|

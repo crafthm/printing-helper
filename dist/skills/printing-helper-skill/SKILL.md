@@ -1,5 +1,5 @@
 ---
-name: printing-helper
+name: printing-helper-skill
 description: >
   Print files through the user's configured printers. Use when the user says
   打印/打出/印出来/print, mentions 打印机/队列/网络打印机, or asks for print
@@ -10,7 +10,7 @@ description: >
   search/discovery, 找打印机/有哪些打印机/有没有网络打印机, 登记/添加/记住这台打印机/以后管它叫,
   设为默认/默认打印机/以后默认用.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   hermes:
     tags: [printing, printer, cups, ipp, pdf, docx, n-up, 打印]
 allowed-tools: Bash, Read
@@ -34,10 +34,10 @@ PH="$SKILL_DIR/scripts/ph.py"
 # 兜底 1:常见全局安装位置
 if [ ! -f "$PH" ]; then
   for d in \
-    "$HOME/.claude/skills/printing-helper" \
-    "$HOME/.codex/skills/printing-helper" \
-    "$HOME/.hermes/skills/printing-helper" \
-    "$HOME/.agents/skills/printing-helper"; do
+    "$HOME/.claude/skills/printing-helper-skill" \
+    "$HOME/.codex/skills/printing-helper-skill" \
+    "$HOME/.hermes/skills/printing-helper-skill" \
+    "$HOME/.agents/skills/printing-helper-skill"; do
     if [ -f "$d/scripts/ph.py" ]; then PH="$d/scripts/ph.py"; break; fi
   done
 fi
@@ -45,7 +45,7 @@ fi
 # 兜底 2:插件缓存等非标准位置
 if [ ! -f "$PH" ]; then
   PH="$(find "$HOME/.claude" "$HOME/.codex" "$HOME/.hermes" \
-    -type f -path '*/printing-helper/scripts/ph.py' 2>/dev/null | head -n1)"
+    -type f -path '*/printing-helper-skill/scripts/ph.py' 2>/dev/null | head -n1)"
 fi
 ```
 
@@ -53,10 +53,10 @@ fi
 
 | 内容 | 路径 |
 |---|---|
-| 打印机注册表(唯一事实来源) | `~/.local/share/printing-helper/printers.json` |
-| 用户偏好 | `~/.local/share/printing-helper/preferences.json` |
-| 作业产物 | `~/.local/share/printing-helper/jobs/<job_id>/{out.pdf,preview-1.png,spec.json}` |
-| 审计日志 | `~/.local/share/printing-helper/jobs.jsonl` |
+| 打印机注册表(唯一事实来源) | `~/.local/share/printing-helper-skill/printers.json` |
+| 用户偏好 | `~/.local/share/printing-helper-skill/preferences.json` |
+| 作业产物 | `~/.local/share/printing-helper-skill/jobs/<job_id>/{out.pdf,preview-1.png,spec.json}` |
+| 审计日志 | `~/.local/share/printing-helper-skill/jobs.jsonl` |
 
 所有命令都支持 `--json`。默认纸张 A4。
 

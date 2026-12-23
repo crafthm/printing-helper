@@ -4,7 +4,7 @@
 把 L1 Python 包固定为唯一可信来源，供 `doctor`（T2）与 `bootstrap`（T3）读取，避免两处各自硬编码包名导致漂移。
 
 ## 涉及文件
-- 新增 `skill/printing-helper/scripts/requirements.txt`（与 `ph.py` 同目录，随 skill 一起分发）
+- 新增 `skill/printing-helper-skill/scripts/requirements.txt`（与 `ph.py` 同目录，随 skill 一起分发）
 - 可能需改 `scripts/market.py` 的打包清单（确认 `scripts/` 是整目录复制，若是则无需改动）
 
 ## 实施要点
@@ -19,9 +19,9 @@
 5. 根 `README.md:41` 的「环境要求」章节补一条指向该清单的说明（可选，与 T4 的 dist README 同步）。
 
 ## 验收标准
-- `python3 -m pip install -r skill/printing-helper/scripts/requirements.txt --dry-run` 在本机可解析成功（不实际安装）。
+- `python3 -m pip install -r skill/printing-helper-skill/scripts/requirements.txt --dry-run` 在本机可解析成功（不实际安装）。
 - 4 个包名与实际 import 名/代码引用逐一对应，无遗漏、无多余。
-- 从 `scripts/market.py build --out /tmp/ph-dist` 生成的包内能找到 `skills/printing-helper/scripts/requirements.txt`。
+- 从 `scripts/market.py build --out /tmp/ph-dist` 生成的包内能找到 `skills/printing-helper-skill/scripts/requirements.txt`。
 - 现有 pytest 全绿（不改动任何运行逻辑）。
 
 ## 依赖

@@ -1,4 +1,4 @@
-# printing-helper 功能测试用例方案
+# printing-helper-skill 功能测试用例方案
 
 > 依据：`README.md` 中的功能列表与使用说明。  
 > 目标：验证 README 中描述的用户可见功能、安装方式、确认机制和限制是否完整可用。  
@@ -272,12 +272,12 @@ export PH_DATA_DIR="$(mktemp -d)"
 
 | ID | 测试点 | 操作步骤 | 预期结果 | 优先级/方式 |
 |---|---|---|---|---|
-| AG-01 | Claude Code marketplace 安装 | 添加 marketplace 后安装 `printing-helper@printing-helper-market` | 安装成功，技能可在会话中发现并读取 | P0 / M |
-| AG-02 | Claude Code 卸载 | 执行 `/plugin uninstall printing-helper@printing-helper-market` | 插件被移除；如不再需要可移除 marketplace | P1 / M |
+| AG-01 | Claude Code marketplace 安装 | 添加 marketplace 后安装 `printing-helper-skill@printing-helper-skill-market` | 安装成功，技能可在会话中发现并读取 | P0 / M |
+| AG-02 | Claude Code 卸载 | 执行 `/plugin uninstall printing-helper-skill@printing-helper-skill-market` | 插件被移除；如不再需要可移除 marketplace | P1 / M |
 | AG-03 | Codex marketplace 安装 | 执行 `codex plugin marketplace add` 后执行 `codex plugin add` | 插件安装到缓存，技能文件和附带资源完整 | P0 / M |
-| AG-04 | Codex 卸载 | 执行 `codex plugin remove printing-helper@printing-helper-market` | 插件缓存和安装状态被清理 | P1 / M |
+| AG-04 | Codex 卸载 | 执行 `codex plugin remove printing-helper-skill@printing-helper-skill-market` | 插件缓存和安装状态被清理 | P1 / M |
 | AG-05 | Hermes tap 安装 | 执行 `hermes skills tap add` 后执行 `hermes skills install` | 技能出现在 `hermes skills list`，可在 Hermes 中调用 | P0 / M |
-| AG-06 | Hermes 卸载 | 执行 `hermes skills uninstall printing-helper` | 技能被移除；tap 可单独移除 | P1 / M |
+| AG-06 | Hermes 卸载 | 执行 `hermes skills uninstall printing-helper-skill` | 技能被移除；tap 可单独移除 | P1 / M |
 | AG-07 | 本地开发安装 | 使用本地 `./dist` 添加 Claude/Codex marketplace 并安装 | 本地 marketplace 可用，修改后可重新测试 | P1 / M |
 | AG-08 | 三端技能调用 | 分别在 Claude Code、Codex、Hermes 中请求“先预览打印” | 三个 Agent 都能找到技能、定位 CLI 并执行 plan，不直接出纸 | P0 / M |
 

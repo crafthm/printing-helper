@@ -4,13 +4,13 @@
 幂等地把 L1 装进用户可写的数据目录，并让 `ph.py` 在缺包时自动用上它，做到"确认一次，后续无需重启、无需手工 pip"。
 
 ## 涉及文件
-- `skill/printing-helper/scripts/ph.py`（启动早期注入 `sys.path`；新增子命令）
-- 新增 `skill/printing-helper/scripts/bootstrap.py`（建 venv + 安装逻辑）
-- `skill/printing-helper/scripts/requirements.txt`（T1）、`doctor.py`（T2）
-- `skill/printing-helper/SKILL.md` 退出码章节（T4 同步）
+- `skill/printing-helper-skill/scripts/ph.py`（启动早期注入 `sys.path`；新增子命令）
+- 新增 `skill/printing-helper-skill/scripts/bootstrap.py`（建 venv + 安装逻辑）
+- `skill/printing-helper-skill/scripts/requirements.txt`（T1）、`doctor.py`（T2）
+- `skill/printing-helper-skill/SKILL.md` 退出码章节（T4 同步）
 
 ## 实施要点
-1. **venv 位置**：`registry.data_dir() / "venv"`，即 `~/.local/share/printing-helper/venv`（支持 `PH_DATA_DIR`）。绝不建在 skill 目录内——marketplace 安装到插件缓存目录，可能只读（`scripts/market.py:93` 亦提示"技能位于插件缓存目录"）。
+1. **venv 位置**：`registry.data_dir() / "venv"`，即 `~/.local/share/printing-helper-skill/venv`（支持 `PH_DATA_DIR`）。绝不建在 skill 目录内——marketplace 安装到插件缓存目录，可能只读（`scripts/market.py:93` 亦提示"技能位于插件缓存目录"）。
 2. `bootstrap` 流程：
    - 调 `doctor` 判定 `missing`；若无 L1 缺失则直接返回 `{"ok": true, "changed": false}`，不重复安装（幂等）。
    - 无 `--yes` 时不写任何状态，返回退出码 **7**（沿用 `SKILL.md:90` 铁律"退出码 7 = 需要确认"），并在 JSON 中给出 `would_write`（将装哪些包、装到哪、预计行为）。与 `docs/nl-printer-management.md` 中提出的 `would_write` 契约保持一致。

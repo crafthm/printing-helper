@@ -28,7 +28,7 @@ def _json(capsys):
 def _fake_calibration_spec(pdf_path: Path):
     return {
         "job_id": "calibration-job",
-        "title": "printing-helper calibration",
+        "title": "printing-helper-skill calibration",
         "printer": {
             "slot": "net-192-168-1-42",
             "host": "192.168.1.42",

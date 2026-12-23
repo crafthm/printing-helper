@@ -6,7 +6,7 @@
 
 ## 背景
 
-`skill/printing-helper/SKILL.md` 已与 `dist/` 通用版本一致(含 `metadata.hermes.tags`、
+`skill/printing-helper-skill/SKILL.md` 已与 `dist/` 通用版本一致(含 `metadata.hermes.tags`、
 `SKILL_DIR="${CLAUDE_SKILL_DIR:-...}"` 定位块、"安装与分发"一节)。`market.py` 的
 `augment_skill_md` 仍假设源文件是旧版(硬编码 `~/.claude`、无 metadata),`_replace_once` 找不到锚点直接报 `MarketError`。
 

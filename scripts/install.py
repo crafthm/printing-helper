@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """仓库级安装入口:把技能安装到 Claude Code / Codex / Hermes Agent。
 
-这是 skill/printing-helper/scripts/install_agent.py 的薄封装:所有参数原样
-透传,默认从源码目录 skill/printing-helper 安装(适合开发环境,配合
+这是 skill/printing-helper-skill/scripts/install_agent.py 的薄封装:所有参数原样
+透传,默认从源码目录 skill/printing-helper-skill 安装(适合开发环境,配合
 ``--mode symlink`` 修改即时生效)。技能内也自带同一份安装器,已安装技能的
 Agent 可以用它互相安装。
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-INSTALLER = REPO_ROOT / "skill" / "printing-helper" / "scripts" / "install_agent.py"
+INSTALLER = REPO_ROOT / "skill" / "printing-helper-skill" / "scripts" / "install_agent.py"
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""printing-helper CLI.
+"""printing-helper-skill CLI.
 
 Deterministic work lives here; the LLM only decides *what* the user wants.
 All commands support ``--json`` for stable machine-readable output.
@@ -1037,7 +1037,7 @@ def cmd_calibrate(args) -> tuple[dict, str]:
         "orient": "portrait", "images": "one-per-page", "grid": "auto",
         "gap_mm": 5.0, "fill": False, "caption": False, "copies": 1,
         "duplex": False, "quality": "normal", "page_numbers": False,
-        "bookmarks": False, "title": "printing-helper calibration",
+        "bookmarks": False, "title": "printing-helper-skill calibration",
         "raw_format": args.raw_format or printer.get("raw_format") or "pdf",
         "pjl": False, "printer_slot": slot,
     }
@@ -1092,7 +1092,7 @@ def cmd_calibrate(args) -> tuple[dict, str]:
 
 def cmd_version(args) -> tuple[dict, str]:
     return {"ok": True, "version": VERSION, "data_dir": str(registry.data_dir())}, \
-        f"printing-helper {VERSION}\ndata: {registry.data_dir()}"
+        f"printing-helper-skill {VERSION}\ndata: {registry.data_dir()}"
 
 
 def cmd_doctor(args) -> tuple[dict, str]:
@@ -1153,7 +1153,7 @@ def _add_layout_options(parser: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="ph.py", description="printing-helper: 排版、记忆打印机、发送打印",
+        prog="ph.py", description="printing-helper-skill: 排版、记忆打印机、发送打印",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""示例:
   ph.py printer add --alias 网络打印机 --uri socket://192.168.1.42:9100 --default

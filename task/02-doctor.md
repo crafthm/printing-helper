@@ -4,10 +4,10 @@
 提供稳定的机器可读自检：列出 L1/L2/L3 缺失项与对应修复命令，**不安装任何东西、不写任何状态**，供 SKILL.md 启动门禁（T4）判定。
 
 ## 涉及文件
-- `skill/printing-helper/scripts/ph.py`（`build_parser()` 在 :719，`main()` 在 :868 附近）
-- 新增 `skill/printing-helper/scripts/doctor.py`（自检逻辑与命令表，保持 `ph.py` 轻薄）
-- `skill/printing-helper/scripts/requirements.txt`（T1，作为 L1 包名来源）
-- `skill/printing-helper/SKILL.md`、`references/troubleshooting.md`（T4 更新文案；`troubleshooting.md:85` 已有「依赖 → 缺失时」表，可复用其条目避免重复维护）
+- `skill/printing-helper-skill/scripts/ph.py`（`build_parser()` 在 :719，`main()` 在 :868 附近）
+- 新增 `skill/printing-helper-skill/scripts/doctor.py`（自检逻辑与命令表，保持 `ph.py` 轻薄）
+- `skill/printing-helper-skill/scripts/requirements.txt`（T1，作为 L1 包名来源）
+- `skill/printing-helper-skill/SKILL.md`、`references/troubleshooting.md`（T4 更新文案；`troubleshooting.md:85` 已有「依赖 → 缺失时」表，可复用其条目避免重复维护）
 
 ## 实施要点
 1. **先解决启动崩溃**：`ph.py:17-26` 顶层 import `compose` 等，而 `compose.py:11` 顶层 `import fitz` / `from PIL import Image`。L1 缺失时 `ph.py` 在任何子命令前就抛 `ImportError`，被 `main()` 的兜底（:881）包成"内部错误"退出码 1，`doctor` 根本跑不起来。方案二选一：
@@ -35,7 +35,7 @@
 - 依赖齐全的本机：`doctor --json` 返回 `ok: true`、`missing: []`。
 - 用 `PH_DATA_DIR` 指向不可写路径、或临时屏蔽某个包（如 `PYTHONPATH` 注入假模块 / 隔离 venv 只装部分包），`missing` 能准确列出且 `fix_commands` 非空。
 - **关键**：在缺 `fitz` 的最小环境里 `ph.py doctor --json` 仍能正常返回 JSON，不出现退出码 1 / "内部错误"。
-- 运行 `doctor` 前后 `~/.local/share/printing-helper/` 无任何文件变化（`find` 对比）。
+- 运行 `doctor` 前后 `~/.local/share/printing-helper-skill/` 无任何文件变化（`find` 对比）。
 - 新增单元测试覆盖齐全/缺失/PEP668/数据目录不可写四种情形；现有 pytest 全绿。
 
 ## 依赖

@@ -8,7 +8,7 @@
 - 每个任务一个文件,文件名即任务 ID:`<阶段>-<序号>-<slug>.md`
 - 状态:`todo` / `doing` / `done`;完成时在任务文件头部改为 `done`,并回填“完成说明”
 - 阶段依赖:`base` 必须最先完成;`p0` → `p1` / `p2` 可部分并行;`p3` 收尾
-- 代码路径均相对仓库根;`skill/scripts/` = `skill/printing-helper/scripts/`
+- 代码路径均相对仓库根;`skill/scripts/` = `skill/printing-helper-skill/scripts/`
 
 ## 任务总览
 
@@ -19,7 +19,7 @@
 | [p0-2](p0/p0-2-discover-enhance.md) | P0 | `printer discover` 增强:`status`/`suggested_add`/`--timeout`/`--no-network` | `discover.py`, `ph.py` | p0-1 |
 | [p0-3](p0/p0-3-printer-search.md) | P0 | 新增 `printer search`(统一只读搜索) | 新模块 `search.py`(或 `registry.py`+`ph.py`) | p0-1, p0-2 |
 | [p0-4](p0/p0-4-default-show.md) | P0 | `printer default --show`:读取注册表/CUPS 系统默认与一致性 | `ph.py`, `discover.py` | — |
-| [p0-5](p0/p0-5-skill-md-triggers.md) | P0 | `SKILL.md` 触发词补充、说法映射表、退出码 7 语义扩展 | `skill/printing-helper/SKILL.md` | — |
+| [p0-5](p0/p0-5-skill-md-triggers.md) | P0 | `SKILL.md` 触发词补充、说法映射表、退出码 7 语义扩展 | `skill/printing-helper-skill/SKILL.md` | — |
 | [p1-1](p1/p1-1-dryrun-helper.md) | P1 | 统一 `--dry-run` 预演(`would_write` 形状)与确认门禁工具 | `ph.py`(新 helper) | p0-5(语义) |
 | [p1-2](p1/p1-2-printer-alias.md) | P1 | 新增 `printer alias`(增删别名、冲突检测) | `registry.py`, `ph.py` | p1-1 |
 | [p1-3](p1/p1-3-add-enhance.md) | P1 | `printer add` 增强:`--from-discovery`/`--no-default`/`--dry-run`/`auto_default` | `ph.py`, `registry.py`, `discover.py` | p0-2, p1-1 |

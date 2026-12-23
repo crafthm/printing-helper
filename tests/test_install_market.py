@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import market  # noqa: E402
 
 DIST = ROOT / "dist"
-SKILL_PH = ROOT / "skill" / "printing-helper" / "scripts" / "ph.py"
+SKILL_PH = ROOT / "skill" / "printing-helper-skill" / "scripts" / "ph.py"
 
 
 def run_script(name: str, *args: str) -> subprocess.CompletedProcess:
@@ -42,13 +42,13 @@ def _bundle_versions() -> dict[str, str]:
     agents_market = json.loads((DIST / ".agents" / "plugins" / "marketplace.json").read_text())
     claude_plugin = json.loads((DIST / ".claude-plugin" / "plugin.json").read_text())
     codex_plugin = json.loads((DIST / ".codex-plugin" / "plugin.json").read_text())
-    skill_md = (DIST / "skills" / "printing-helper" / "SKILL.md").read_text()
+    skill_md = (DIST / "skills" / "printing-helper-skill" / "SKILL.md").read_text()
     meta = re.search(r'^  version: "([^"]+)"', skill_md, re.MULTILINE)
     assert meta, "no metadata.version in dist SKILL.md"
     return {
         "dist/VERSION": (DIST / "VERSION").read_text().strip(),
         "skill ph.py": _ph_version(SKILL_PH),
-        "dist ph.py": _ph_version(DIST / "skills" / "printing-helper" / "scripts" / "ph.py"),
+        "dist ph.py": _ph_version(DIST / "skills" / "printing-helper-skill" / "scripts" / "ph.py"),
         "claude marketplace": claude_market["metadata"]["version"],
         "agents marketplace": agents_market["plugins"][0]["version"],
         "claude plugin": claude_plugin["version"],
@@ -87,9 +87,9 @@ class TestMarketBuild:
         market.build(out)
         claude_market = json.loads(
             (out / ".claude-plugin" / "marketplace.json").read_text())
-        assert claude_market["name"] == "printing-helper-market"
+        assert claude_market["name"] == "printing-helper-skill-market"
         plugin = claude_market["plugins"][0]
-        assert plugin["name"] == "printing-helper"
+        assert plugin["name"] == "printing-helper-skill"
         assert plugin["source"] == "./"
         assert plugin["version"] == (out / "VERSION").read_text().strip()
         assert "printing" in plugin["tags"]
@@ -102,14 +102,14 @@ class TestMarketBuild:
     def test_build_skill_md_injections(self, tmp_path):
         out = tmp_path / "dist"
         summary = market.build(out)
-        text = (out / "skills" / "printing-helper" / "SKILL.md").read_text()
+        text = (out / "skills" / "printing-helper-skill" / "SKILL.md").read_text()
         assert f'version: "{summary["version"]}"' in text
         assert "hermes:" in text and "tags:" in text
         assert "本技能同时支持 **Claude Code、Codex 与 Hermes Agent**" in text
         assert "SKILL_DIR=" in text
         assert "## 安装与分发" in text
         assert "install_agent.py" in text
-        uri = (out / "skills" / "printing-helper" / "references" / "printer-uri.md").read_text()
+        uri = (out / "skills" / "printing-helper-skill" / "references" / "printer-uri.md").read_text()
         assert 'PH="$SKILL_DIR/scripts/ph.py"' in uri
         assert "$HOME/.claude/skills" not in uri.split("```bash")[1]
 
@@ -129,9 +129,9 @@ class TestInstallCommands:
         result = run_script("market.py", "install-commands")
         assert result.returncode == 0
         for expected in ("Claude Code:", "Codex:", "Hermes Agent:",
-                         "/plugin install printing-helper@printing-helper-market",
-                         "codex plugin add printing-helper@printing-helper-market",
-                         "hermes skills tap add example/printing-helper-market"):
+                         "/plugin install printing-helper-skill@printing-helper-skill-market",
+                         "codex plugin add printing-helper-skill@printing-helper-skill-market",
+                         "hermes skills tap add example/printing-helper-skill-market"):
             assert expected in result.stdout
 
 
@@ -167,13 +167,13 @@ class TestInstallWrapper:
         assert result.returncode == 0
         payload = json.loads(result.stdout)
         assert payload["ok"] is True
-        assert payload["source"] == str(ROOT / "skill" / "printing-helper")
+        assert payload["source"] == str(ROOT / "skill" / "printing-helper-skill")
         for agent, home in agent_homes.items():
-            installed = home / "skills" / "printing-helper"
+            installed = home / "skills" / "printing-helper-skill"
             assert (installed / "SKILL.md").is_file()
             assert (installed / "scripts" / "ph.py").is_file()
             assert (installed / "scripts" / "install_agent.py").is_file()
-            assert (installed / ".printing-helper-install.json").is_file()
+            assert (installed / ".printing-helper-skill-install.json").is_file()
 
         result = run_script("install.py", "--uninstall", "--json",
                             *_home_args(agent_homes))
@@ -182,7 +182,7 @@ class TestInstallWrapper:
         assert payload["ok"] is True
         assert all(item["action"] == "removed" for item in payload["results"])
         for home in agent_homes.values():
-            assert not (home / "skills" / "printing-helper").exists()
+            assert not (home / "skills" / "printing-helper-skill").exists()
 
     def test_reinstall_without_force_refuses(self, agent_homes):
         run_script("install.py", "--mode", "copy", *_home_args(agent_homes))

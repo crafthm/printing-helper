@@ -1,4 +1,4 @@
-"""Shared helpers for the printing-helper converters."""
+"""Shared helpers for the printing-helper-skill converters."""
 
 from __future__ import annotations
 

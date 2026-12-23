@@ -1,7 +1,7 @@
-# printing-helper 测试任务清单
+# printing-helper-skill 测试任务清单
 
 > 按功能模块归类，需要连打印机实测的用 `[⚠️ 需硬件]` 标记。
-> `PH="$HOME/.local/share/printing-helper/scripts/ph.py"`（以当前环境为准）
+> `PH="$HOME/.local/share/printing-helper-skill/scripts/ph.py"`（以当前环境为准）
 
 ---
 
@@ -100,7 +100,7 @@ python3 $PH printer remove test
 | J-1 | `ph.py jobs [--limit N] --json` | 最近作业列表 | ✅ |
 | J-2 | `ph.py prefs set key value` | 写用户偏好 | ✅ |
 | J-3 | `ph.py prefs get key` | 读用户偏好 | ✅ |
-| J-4 | 作业目录隔离 (`~/.local/share/printing-helper/jobs/<job_id>/`) | 每个作业的 out.pdf / preview.png / spec.json | ✅ |
+| J-4 | 作业目录隔离 (`~/.local/share/printing-helper-skill/jobs/<job_id>/`) | 每个作业的 out.pdf / preview.png / spec.json | ✅ |
 | J-5 | 审计日志 (`jobs.jsonl`) | append-only 追加记录 | ✅ |
 | J-6 | 旧目录自动清理，保留近期作业 | cap 机制 | ✅ |
 | J-7 | 损坏的 JSONL 行跳过 | 容错读取 | ✅ |

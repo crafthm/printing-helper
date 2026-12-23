@@ -17,7 +17,7 @@ import fitz
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPTS = ROOT / "skill" / "printing-helper" / "scripts"
+SCRIPTS = ROOT / "skill" / "printing-helper-skill" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import discover

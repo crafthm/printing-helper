@@ -78,7 +78,7 @@ lpstat -o <queue>                       # 活动作业
 
 ## 作业目录与清理
 
-- 产物在 `~/.local/share/printing-helper/jobs/<job_id>/`。
+- 产物在 `~/.local/share/printing-helper-skill/jobs/<job_id>/`。
 - 失败时保留 `work/` 便于排查;成功后中间文件会删除。
 - 清理 7 天前的作业:`jobs.cleanup(7)`(Python 调用;审计日志保留)。
 

@@ -1,7 +1,7 @@
 # Printing Helper —— 打印机 AI Skill 设计方案
 
 > 状态:已实现 v1 · 2026-11-22
-> 实现位置:`skill/printing-helper/`(全局软链接到 `~/.claude/skills/printing-helper`)
+> 实现位置:`skill/printing-helper-skill/`(全局软链接到 `~/.claude/skills/printing-helper-skill`)
 > 目标:在 Claude Code 中以 Skill + 本地 CLI 的形式,把"找打印机 → 选文件 → 排版 → 打印"做成一条可确认、可复现、可记忆的流水线。
 
 ---
@@ -109,7 +109,7 @@ raw 格式自动探测(提供 `calibrate` 与 `--raw-format pcl` 手动切换)�
 ## 3. 目录结构
 
 ```
-skill/printing-helper/
+skill/printing-helper-skill/
 ├── SKILL.md                     # frontmatter + 工作流 + 触发词
 ├── scripts/
 │   ├── ph.py                    # 统一入口(argparse 子命令)
@@ -129,9 +129,9 @@ skill/printing-helper/
     └── troubleshooting.md
 ```
 
-**安装方式**:源码在仓库 `skill/printing-helper/`;已创建全局软链接
-`~/.claude/skills/printing-helper -> <repo>/skill/printing-helper`。
-运行时数据在 `~/.local/share/printing-helper/`,不放进仓库。
+**安装方式**:源码在仓库 `skill/printing-helper-skill/`;已创建全局软链接
+`~/.claude/skills/printing-helper-skill -> <repo>/skill/printing-helper-skill`。
+运行时数据在 `~/.local/share/printing-helper-skill/`,不放进仓库。
 
 ---
 
@@ -139,10 +139,10 @@ skill/printing-helper/
 
 ### 4.1 数据位置
 
-遵循 XDG 规范,默认 `~/.local/share/printing-helper/`,可用 `PH_DATA_DIR` 覆盖:
+遵循 XDG 规范,默认 `~/.local/share/printing-helper-skill/`,可用 `PH_DATA_DIR` 覆盖:
 
 ```
-~/.local/share/printing-helper/
+~/.local/share/printing-helper-skill/
 ├── printers.json      # 打印机注册表(唯一事实来源)
 ├── preferences.json   # 用户默认偏好
 ├── jobs/              # 每次排版产物(jobs/<id>/out.pdf, preview-1.png)
@@ -508,7 +508,7 @@ lp -d <queue> \
 
 ```yaml
 ---
-name: printing-helper
+name: printing-helper-skill
 description: >
   Print files through the user's printers. Use when the user asks to print
   (打印/打出/印出来), mentions a printer (打印机/队列/书房/办公室),
@@ -646,7 +646,7 @@ description: >
 **已确认(2026-11-22)**:
 1. 网络打印机:`192.168.1.42:9100`(仅 9100 开放,raw socket;无 IPP/HTTP/LPD)
 2. 默认纸张:A4
-3. 安装方式:全局(`~/.claude/skills/printing-helper`)
+3. 安装方式:全局(`~/.claude/skills/printing-helper-skill`)
 4. docx:使用 `mammoth`(免 sudo,接受版式简化)
 
 **仍待确认**:是否需要双面默认、是否需要接入其它网络打印机。
@@ -713,7 +713,7 @@ ph.py printer stream <别名> <流> verified|failed [--error ...]
 - `history`:last_used/last_success/last_error
 
 密钥(云 token、Wi-Fi 密码)不入库,放系统 keyring/环境变量。完整说明见
-`skill/printing-helper/references/streams.md`。
+`skill/printing-helper-skill/references/streams.md`。
 
 ### 16.5 实现状态
 

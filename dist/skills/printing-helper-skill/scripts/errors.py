@@ -1,4 +1,4 @@
-"""Error types with stable exit codes for printing-helper."""
+"""Error types with stable exit codes for printing-helper-skill."""
 
 from __future__ import annotations
 

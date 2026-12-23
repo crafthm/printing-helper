@@ -12,7 +12,7 @@
 ## 实现要点
 
 - `README.md`:补 `printer search` / `printer alias` / `printer default --scope|--show` / `add --from-discovery` 用法
-- `skill/printing-helper/references/printer-uri.md`:更新“发现”一节(只列候选 → 产出 `suggested_add`、指纹分组),补“默认”双语义说明
+- `skill/printing-helper-skill/references/printer-uri.md`:更新“发现”一节(只列候选 → 产出 `suggested_add`、指纹分组),补“默认”双语义说明
 - `docs/nl-printer-management.md`:状态 `待实现` → `已实现`,并在末尾记录与方案偏差(实现期确认项)
 - `python3 scripts/market.py build --out dist` 重构建,确认 `pytest tests/test_install_market.py` 字节一致通过
 - 若版本号需递增,同步 `ph.py VERSION` 与各 manifest(由 `market.py build` 统一写入)
