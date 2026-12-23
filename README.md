@@ -7,8 +7,6 @@
 
 安全设计：不带 `--yes` 的命令不会直接出纸。`plan` / `preview` / `--dry-run` 只排版预览；`send --yes`、`run --yes` 和 `calibrate --yes` 才会真正发送打印任务。
 
-- 设计方案：[docs/printing-helper-design.md](docs/printing-helper-design.md)
-- Skill 源码：[skill/printing-helper](skill/printing-helper)
 
 ## 功能特性
 
